@@ -1,8 +1,5 @@
-// Paste your deployed backend URL here (no trailing slash)
 const DEPLOYED_API = "https://vernam-image-xor.vercel.app";
-const API = ["localhost", "127.0.0.1", ""].includes(location.hostname)
-  ? "http://127.0.0.1:8000"
-  : DEPLOYED_API;
+const API = DEPLOYED_API;
 const $ = (id) => document.getElementById(id);
 
 // Vercel rejects responses over 4.5 MB, and random key/cipher PNGs barely
