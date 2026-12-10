@@ -1,29 +1,10 @@
-const DEPLOYED_API = "https://vernam-image-xor.vercel.app";
-const API = DEPLOYED_API;
+const API = "https://vernam-image-xor.vercel.app";
 const $ = (id) => document.getElementById(id);
-
-// Vercel rejects responses over 4.5 MB, and random key/cipher PNGs barely
-// compress, so large images are scaled down before upload when deployed.
-const MAX_PIXELS = 490000; // about 700 x 700
-
-async function limitSize(file) {
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap || bitmap.width * bitmap.height <= MAX_PIXELS) return file;
-  const scale = Math.sqrt(MAX_PIXELS / (bitmap.width * bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.floor(bitmap.width * scale);
-  canvas.height = Math.floor(bitmap.height * scale);
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-  return new File([blob], "image.png", { type: "image/png" });
-}
 
 async function post(path, fields) {
   const body = new FormData();
   for (const [name, file] of Object.entries(fields)) {
-    if (!file) continue;
-    const shrink = name === "image" && API === DEPLOYED_API;
-    body.append(name, shrink ? await limitSize(file) : file);
+    if (file) body.append(name, file);
   }
 
   let response;
@@ -156,7 +137,7 @@ async function checkHealth() {
     online = false;
   }
   $("health").className = `health ${online ? "online" : "offline"}`;
-  const text = online ? "Server connected" : `Server unreachable at ${API}`;
+  const text = online ? "Server connected" : "Server unreachable at 127.0.0.1:8000";
   if ($("healthText").textContent !== text) $("healthText").textContent = text;
 }
 checkHealth();
